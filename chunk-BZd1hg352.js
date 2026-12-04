@@ -1,0 +1,1 @@
+import{t as E}from"./chunk-BLE45fMY.js";var o=`CapacitorStorage.`;var a=class extends E{constructor(e=window){super(),e.addEventListener(`storage`,r=>this.heard(r))}heard(e){if(e.storageArea!==null&&e.storageArea!==localStorage||e.key===null||!e.key.startsWith(`CapacitorStorage.`))return;let r={key:e.key.slice(o.length)};this.notifyListeners(`changed`,r)}};export{o as n,a as t};

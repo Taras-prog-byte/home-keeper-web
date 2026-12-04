@@ -1,0 +1,1 @@
+function t(n,e,r){if(r===0)return null;switch(n){case`ArrowRight`:case`ArrowDown`:return(e+1)%r;case`ArrowLeft`:case`ArrowUp`:return(e-1+r)%r;case`Home`:return 0;case`End`:return r-1;default:return null}}export{t};

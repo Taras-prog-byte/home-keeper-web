@@ -1,0 +1,1 @@
+function e(n){return n.mains===null?`ambiguous`:n.mains?`online`:`offline`}export{e as t};

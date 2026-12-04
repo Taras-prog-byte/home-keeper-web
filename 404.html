@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8"/>
+    <title>Home Keeper</title>
+    <base href="/home-keeper-web/"/>
+    <!--
+      The web remote: Home Keeper in a phone's browser, an iPhone's above all,
+      added to the home screen and opened from there as an app of its own.
+      `viewport-fit=cover` gives the page the whole screen, and the tab bar
+      keeps clear of the home indicator by the safe area's inset, as it does in
+      the phones' WebView.
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <meta name="color-scheme" content="dark light"/>
+    <meta name="theme-color" content="#12151A" media="(prefers-color-scheme: dark)"/>
+    <meta name="theme-color" content="#F7F4EF" media="(prefers-color-scheme: light)"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-title" content="Home Keeper"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+    <meta name="format-detection" content="telephone=no"/>
+    <meta name="robots" content="noindex"/>
+    <link rel="manifest" href="manifest.webmanifest"/>
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+    <link rel="icon" type="image/x-icon" href="favicon.ico"/>
+    <style>
+      /* Under a status bar the page is drawn below, the inset is 0; under one
+         it is drawn beneath, the page keeps clear of it. */
+      body {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+    </style>
+    <!-- The theme for the moment before the app starts: see index.html. -->
+    <script>
+      (function () {
+        var c;
+        try {
+          c = localStorage.getItem('theme');
+        } catch (e) {}
+        var light =
+          c === 'light' ||
+          (c !== 'dark' &&
+            window.matchMedia &&
+            !window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (light) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  <link rel="stylesheet" href="styles-F4TZAACO.css"></head>
+  <body>
+    <app-root></app-root>
+  <link rel="modulepreload" href="chunk-Bard8lSu.js"><link rel="modulepreload" href="chunk-BLE45fMY.js"><link rel="modulepreload" href="chunk-Bs2-lsjl.js"><link rel="modulepreload" href="chunk-Ch7qlBDL.js"><link rel="modulepreload" href="chunk-i0OtQwT3.js"><link rel="modulepreload" href="chunk-CFPoYvz-.js"><link rel="modulepreload" href="chunk-KPgw52S4.js"><link rel="modulepreload" href="chunk-BCaGFdll.js"><link rel="modulepreload" href="chunk-CRILpZD_.js"><link rel="modulepreload" href="chunk-DgJwbvQ2.js"><script src="main-WF35PH2F.js" type="module"></script></body>
+</html>

@@ -1,0 +1,1 @@
+import{t as E}from"./chunk-BLE45fMY.js";var a=class extends E{camera=`prompt`;async status(){return{adminActive:!1,camera:this.camera}}async requestAdmin(){return{adminActive:!1}}async requestCamera(){return this.camera=`granted`,{camera:this.camera}}async sleepNow(){}};export{a as PhoneScreenWeb};
