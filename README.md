@@ -1,3 +1,13 @@
-# Home Keeper — web remote
+# Home Keeper
 
-The built web version of the Home Keeper remote, served by GitHub Pages at https://taras-prog-byte.github.io/home-keeper-web/. Generated files only: nothing here is edited by hand.
+**Веб-пульт:** https://taras-prog-byte.github.io/home-keeper-web/ — відкрийте в Safari і додайте на початковий екран («Поділитися» → «На початковий екран»).
+
+**Застосунки:** [останній реліз](https://github.com/Taras-prog-byte/home-keeper-web/releases/latest) —
+
+- `HomeKeeper-<версія>.apk` — для телефона вдома, біля станцій;
+- `HomeKeeper-Pult-<версія>.apk` — пульт для іншого телефона на Android;
+- `HomeKeeper-PC-<версія>.exe` — агент Home Keeper для Windows.
+
+У файлах немає жодних ключів: кожен налаштовує свій дім сам.
+
+Here only built files are kept, generated from the private repository; nothing is edited by hand.
