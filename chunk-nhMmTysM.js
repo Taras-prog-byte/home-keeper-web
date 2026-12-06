@@ -1,0 +1,1 @@
+function r(e){switch(e){case`refused`:return`Tuya відмовила в під’єднанні: перевірте ключі хмари й чи ввімкнено Message Service`;case`http`:return`Сервіс повідомлень відповів помилкою`;case`protocol`:return`Сервіс повідомлень відповів не так, як очікувалось`;default:return`Немає зв’язку із сервісом повідомлень`}}export{r as t};

@@ -1,1 +1,0 @@
-import{r as T}from"./chunk-BLE45fMY.js";var t=T(`Preferences`,{web:()=>import(`./chunk-C4WbEg9t.js`).then(r=>new r.PreferencesWeb)});export{t};
