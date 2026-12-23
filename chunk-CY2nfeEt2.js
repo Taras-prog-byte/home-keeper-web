@@ -1,0 +1,1 @@
+import{M,tt as T}from"./chunk-CWnJZq95.js";import{at as p$1}from"./main-BMRKBPUC.js";var p=new M(`SOCKET_HOLDS`,{factory:()=>{let r=T(p$1);return{heldBy:(c,n)=>r.socketHeldBy(c,n)}},providedIn:`root`});export{p as t};
