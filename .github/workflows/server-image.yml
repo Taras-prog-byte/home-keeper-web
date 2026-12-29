@@ -1,0 +1,79 @@
+# Збирає образ контейнера Home Keeper для домашнього сервера й кладе його в
+# реєстр GitHub: ghcr.io/taras-prog-byte/home-keeper-server
+#
+# Образ робиться з архіву, що лежить у релізі server-v<версія> цього ж
+# репозиторію: архів завантажується, звіряється з його контрольною сумою,
+# розпаковується — і Dockerfile береться з нього самого (docker/Dockerfile).
+# Коду тут немає: він у приватному репозиторії, а сюди потрапляє вже зібране.
+#
+# Запускається сам, коли виходить реліз server-v…, або вручну з вкладки Actions.
+name: Образ сервера
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Версія сервера, наприклад 2.23.0 (реліз server-v<версія> має існувати)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/taras-prog-byte/home-keeper-server
+
+jobs:
+  image:
+    name: Зібрати й опублікувати
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'server-v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Версія
+        id: version
+        env:
+          ASKED: ${{ inputs.version }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${ASKED:-${TAG#server-v}}"
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Не схоже на версію: $version" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Архів із релізу
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release download "server-v$VERSION" --repo "$GITHUB_REPOSITORY" \
+            --pattern "homekeeper-$VERSION.tar" --pattern "homekeeper-$VERSION.tar.sha256"
+          sha256sum --check "homekeeper-$VERSION.tar.sha256"
+          tar xf "homekeeper-$VERSION.tar"
+          test -f "homekeeper-$VERSION/docker/Dockerfile"
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Образ для amd64, arm64 і arm/v7
+        uses: docker/build-push-action@v6
+        with:
+          context: homekeeper-${{ steps.version.outputs.version }}
+          file: homekeeper-${{ steps.version.outputs.version }}/docker/Dockerfile
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          build-args: VERSION=${{ steps.version.outputs.version }}
+          push: true
+          provenance: false
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
+            ${{ env.IMAGE }}:latest

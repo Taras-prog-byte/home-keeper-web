@@ -1,0 +1,64 @@
+# Home Keeper для домашнього сервера в Docker.
+#
+#   mkdir homekeeper && cd homekeeper
+#   # покладіть сюди цей файл як compose.yml
+#   docker compose up -d
+#   docker compose exec homekeeper homekeeper doctor
+#
+# Команди налаштування — ті самі, що й без Docker, лише всередині контейнера:
+#
+#   docker compose exec homekeeper homekeeper station add …
+#   docker compose exec homekeeper homekeeper telegram setup
+#   docker compose exec homekeeper homekeeper remote code
+#
+# Журнал служби: docker compose logs -f homekeeper
+
+# Логи контейнера Docker складає у файли сам; тут — не більше трьох по 10 МБ.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  homekeeper:
+    image: ghcr.io/taras-prog-byte/home-keeper-server:latest
+    container_name: homekeeper
+    # Перезапускати завжди, поки не зупинили самі: так спрацьовує й
+    # «Перезапустити спостереження» з пульта (див. HOMEKEEPER_SUPERVISED).
+    restart: unless-stopped
+    # Мережа хоста: у ній сервер шукає пристрої Tuya, показується агентам
+    # на ПК (порт 47900 і маячки на 47901) і відповідає пультам удома.
+    network_mode: host
+    environment:
+      TZ: Europe/Kyiv
+      # Контейнер каже службі, що її перезапустять, якщо вона завершиться.
+      HOMEKEEPER_SUPERVISED: '1'
+      # Рядки журналу як JSON — для збирачів логів (Loki, Vector тощо):
+      # HOMEKEEPER_LOG_FORMAT: json
+      # Не дублювати в журнал служби події з журналу дому:
+      # HOMEKEEPER_LOG_EVENTS: '0'
+    volumes:
+      # Налаштування, журнал подій, історія — усе, що треба зберегти.
+      - ./data:/data
+      # Bluetooth: станції EcoFlow читаються через BlueZ хоста, по його системній шині.
+      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+    # На хості з AppArmor (Ubuntu) доступ до шини може блокувати типовий
+    # профіль Docker — тоді розкоментуйте:
+    # security_opt:
+    #   - apparmor:unconfined
+    logging: *logging
+
+  # Apprise — якщо сповіщення мають іти ще кудись, крім Telegram.
+  # Після запуску: docker compose exec homekeeper homekeeper apprise setup --url http://127.0.0.1:8000 --key home
+  # apprise:
+  #   image: caronc/apprise:latest
+  #   container_name: apprise
+  #   restart: unless-stopped
+  #   ports:
+  #     - '127.0.0.1:8000:8000'
+  #   environment:
+  #     APPRISE_STATEFUL_MODE: simple
+  #   volumes:
+  #     - ./apprise:/config
+  #   logging: *logging
