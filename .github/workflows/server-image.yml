@@ -59,6 +59,28 @@ jobs:
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
 
+      # Спершу образ для цієї машини — і один запуск без мережі, без привілеїв і
+      # з системою лише для читання. Публікується тільки образ, що запустився.
+      - name: Образ для перевірки
+        uses: docker/build-push-action@v6
+        with:
+          context: homekeeper-${{ steps.version.outputs.version }}
+          file: homekeeper-${{ steps.version.outputs.version }}/docker/Dockerfile
+          platforms: linux/amd64
+          build-args: VERSION=${{ steps.version.outputs.version }}
+          load: true
+          provenance: false
+          tags: homekeeper-check:latest
+
+      - name: Перевірка запуску
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL homekeeper-check:latest --help > /dev/null
+          said=$(docker run --rm --network none homekeeper-check:latest --version)
+          echo "$said"
+          test "$said" = "Home Keeper $VERSION"
+
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io

@@ -43,10 +43,24 @@ services:
       - ./data:/data
       # Bluetooth: станції EcoFlow читаються через BlueZ хоста, по його системній шині.
       - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
-    # На хості з AppArmor (Ubuntu) доступ до шини може блокувати типовий
-    # профіль Docker — тоді розкоментуйте:
-    # security_opt:
-    #   - apparmor:unconfined
+      # Свій брокер із власним центром сертифікації: його публічний сертифікат.
+      # - ./ca.crt:/etc/homekeeper/ca.crt:ro
+    # Службі не потрібні ні привілеї, ні запис будь-куди, крім своїх даних:
+    # система лише для читання, /tmp у пам'яті, жодних можливостей root.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+      # На хості з AppArmor (Ubuntu) типовий профіль Docker може не пускати
+      # до системної шини — тоді розкоментуйте:
+      # - apparmor:unconfined
+    # Типово служба працює від root: його BlueZ хоста скрізь пускає на шину.
+    # Від звичайного користувача — якщо на хості він у групі bluetooth, а
+    # каталог ./data належить йому (sudo chown 1000:1000 data):
+    # user: '1000:1000'
     logging: *logging
 
   # Apprise — якщо сповіщення мають іти ще кудись, крім Telegram.

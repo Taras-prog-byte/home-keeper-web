@@ -1,12 +1,15 @@
 # Home Keeper для домашнього сервера — образ контейнера.
 #
-# Збирається з розпакованого архіву, корінь якого й є контекстом збірки:
+# Це єдиний опис образу. Він збирається з розпакованого архіву, корінь якого
+# й є контекстом збірки:
 #
 #   tar xf homekeeper-<версія>.tar && cd homekeeper-<версія>
-#   docker build -f docker/Dockerfile -t homekeeper .
+#   docker build -f docker/Dockerfile --build-arg VERSION=<версія> -t homekeeper .
 #
-# Готовий образ лежить у реєстрі GitHub: ghcr.io/taras-prog-byte/home-keeper-server
-# Як його запускати — у docker/compose.yml поруч і в README.md.
+# Так його збирає реліз (ghcr.io/taras-prog-byte/home-keeper-server), і так
+# само — збірка з вихідного коду (server/docker/build.sh у репозиторії): вона
+# спершу складає той самий набір файлів, що й в архіві.
+# Як образ запускати — у docker/compose.yml поруч і в README.md.
 #
 # Програмі потрібна лише Java 17. Шрифти — для картинок, які малює бот
 # (кирилиця), tzdata — для часового поясу дому.
@@ -27,6 +30,7 @@ RUN apt-get update \
 COPY bin/ /opt/homekeeper/bin/
 COPY lib/ /opt/homekeeper/lib/
 COPY README.md /opt/homekeeper/README.md
+COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/start-homekeeper
 RUN chmod +x /opt/homekeeper/bin/homekeeper
 
 # Дані — налаштування, журнал, історія — в одному каталозі, який варто
@@ -40,11 +44,18 @@ ENV HOMEKEEPER_HOME=/data \
 
 VOLUME /data
 
+# Типово служба працює від root: саме його BlueZ хоста скрізь пускає на
+# системну шину. Від іншого користувача її запускають ззовні
+# (`--user 1000:1000`, `user:` у compose) — тоді каталог даних має бути його,
+# а BlueZ хоста — пускати його на шину. Привілеї службі не потрібні жодні.
+
 # Служба створює сокет керування, щойно стала на ноги.
 HEALTHCHECK --interval=1m --timeout=5s --start-period=2m \
   CMD test -S "$HOMEKEEPER_HOME/control.sock" || exit 1
 
-# `docker run … homekeeper-server` запускає службу; будь-яка інша команда —
-# аргументами: `docker exec -it homekeeper homekeeper doctor`.
-ENTRYPOINT ["homekeeper"]
+# `docker run … home-keeper-server` запускає службу; будь-яка інша команда —
+# аргументами: `docker exec -it homekeeper homekeeper doctor`. Вхідний скрипт
+# спершу додає сертифікат свого брокера, якщо його змонтовано в
+# /etc/homekeeper/ca.crt.
+ENTRYPOINT ["start-homekeeper"]
 CMD ["run"]
